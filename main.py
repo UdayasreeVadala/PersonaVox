@@ -69,7 +69,6 @@ def main() -> None:
             router.handle_owner_reply(
                 message,
                 owner_telegram_conversation_id=message.conversation_id,
-                owner_telegram_chat_id=OWNER_TELEGRAM_CHAT_ID,
             )
 
         else:
