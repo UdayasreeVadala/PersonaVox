@@ -111,6 +111,11 @@ def handle_inbound(message) -> None:
 
 def handle_owner_reply(message, owner_telegram_conversation_id: str) -> None:
     """Called for every message arriving from the owner on Telegram."""
+    # ONLY the owner should be messaging this bot; verify before processing.
+    if message.conversation_id != TELEGRAM_OWNER_CHAT_ID:
+        message.reply(text="This bot is for the owner only.")
+        return
+
     text = (message.text or "").strip()
     if not text:
         return
