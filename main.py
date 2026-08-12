@@ -29,12 +29,18 @@ TELEGRAM_BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 
 
 def main() -> None:
-    client = CommClient()  # picks up CASPIAN_API_KEY from env (or ./.env)
+    client = CommClient()
 
-    email_conn = client.connect_email(display_name=os.getenv("OWNER_NAME", "PersonaVox"))
-    telegram_conn = client.connect_telegram(bot_token=TELEGRAM_BOT_TOKEN)
+    email_conn = client.connect_email(
+        display_name=os.getenv("OWNER_NAME", "PersonaVox")
+    )
+
+    telegram_conn = client.connect_telegram(
+        bot_token=TELEGRAM_BOT_TOKEN
+    )
 
     inbox_address = email_conn.get("address") or ""
+
     if inbox_address:
         memory.set_setting("inbox_address", inbox_address)
 
@@ -47,21 +53,46 @@ def main() -> None:
     @client.on_message
     def handle(message):
         if message.channel == "telegram":
-            # Only the owner should be messaging this bot; treat every
-            # inbound Telegram message as a reply to whatever's pending,
-            # or a contact-labeling command.
-            router.handle_owner_reply(message, owner_telegram_conversation_id=message.conversation_id)
+
+            # Authenticate the actual Telegram sender.
+            sender = message.sender or {}
+            sender_id = str(sender.get("id") or "")
+
+            if sender_id != str(OWNER_TELEGRAM_CHAT_ID):
+                message.reply(
+                    text="This bot is for the owner only."
+                )
+                return
+
+            # Sender is verified.
+            # Caspian conversation_id is used only for routing.
+            router.handle_owner_reply(
+                message,
+                owner_telegram_conversation_id=message.conversation_id,
+            )
+
         else:
-            # Email (and any future inbound channel) goes through the
-            # classifier -> router pipeline.
+            # Email and future inbound channels.
             router.handle_inbound(message)
 
-    print("PersonaVox is live. Watching Email, answering for you, alerting on Telegram.")
+    print(
+        "PersonaVox is live. Watching Email, answering for you, "
+        "alerting on Telegram."
+    )
+
     if inbox_address:
         print(f"Your private inbox: {inbox_address}")
-        print("To use your EXISTING email, add one forwarding rule in your real inbox")
-        print("(Gmail: Settings > Filters > Create new filter > Forward to the address above).")
+        print(
+            "To use your EXISTING email, add one forwarding rule "
+            "in your real inbox."
+        )
+        print(
+            "(Gmail: Settings > Filters > Create new filter > "
+            "Forward to the address above)."
+        )
+
     print("Message your bot !help to see what you can do.")
+
     client.listen(concurrency="queue")
 
 
