@@ -31,13 +31,6 @@ Message your bot `!help` to get started, and send `!consent` when you want it to
 
 > **Telegram cold-start:** message your bot "hi" first — bots can't message you until you've messaged them.
 
-## Demo (30 seconds)
-
-1. Forward a real email to your PersonaVox inbox (e.g. "hey, you around this weekend?")
-2. Watch it auto-reply in your voice — no ping
-3. Send a sensitive one (e.g. "can you give us a price and timeline?") — it pings Telegram with a draft
-4. Hit **SEND** on Telegram; the reply lands on the original email thread
-5. Type `!log` to see the audit trail, then `!consent` + `!draft <raw intention>` to test expression
 
 ## What makes it different
 
@@ -54,7 +47,8 @@ Message your bot `!help` to get started, and send `!consent` when you want it to
 - **Consent is off by default** — nothing is learned until you say `!consent`
 - **`!wipe`** erases all learned style data; **`!forget <name>`** removes a person entirely
 - **Outbound email replies come from the PersonaVox inbox**, not your personal address
-- **SQLite database stays local** — your communication data stays under your control
+- **SQLite database stays local** — your persistent memory (decisions, style samples, contacts) stays on your device
+- **Message content is sent to the configured LLM provider only when needed for AI processing** (Groq/Featherless or similar). PersonaVox does not maintain a separate cloud memory of your conversations.
 
 ## Known constraints
 
